@@ -6,7 +6,7 @@ import Testing
 @testable import AndariumCore
 
 struct MiniTuningTests {
-    private func answer(_ text: String, _ code: Int32? = 0) -> AudioHardening.Answer {
+    private func answer(_ text: String, _ code: Int? = 0) -> AudioHardening.Answer {
         MiniTuning.answer(GuestShellOutput(text: text, exitCode: code))
     }
 
