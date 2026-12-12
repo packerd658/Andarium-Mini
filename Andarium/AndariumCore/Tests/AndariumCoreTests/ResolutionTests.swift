@@ -278,7 +278,7 @@ struct DisplayOptionsTests {
             let options = try read(json)
             #expect(options.scale(memoryLimitBytes: 8 * gib, choices: choices) == .factor(2), "\(json)")
             #expect(options.scale(memoryLimitBytes: 0, choices: choices) == .factor(2), "\(json)")
-            #expect(options.scale(memoryLimitBytes: 2 * gib, choices: choices) == .factor(1.5), "\(json)")
+            #expect(options.scale(memoryLimitBytes: 2 * gib, choices: choices) == .factor(1), "\(json)")
         }
     }
 

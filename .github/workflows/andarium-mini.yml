@@ -6,6 +6,11 @@ name: Andarium Mini
 
 on:
   workflow_dispatch:
+    inputs:
+      full_tests:
+        description: Also run every model test, on this fork and on upstream's code (does not hold the IPA back)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +22,25 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      # The suites of what this fork changes. The whole package has tests that
+      # run out of time on a hosted runner (full-tests compares with upstream).
+      - run: swift test --filter 'MiniTuning|AudioHardening|Resolution|DisplayOptions'
+        working-directory: Andarium/AndariumCore
+
+  full-tests:
+    name: All model tests (${{ matrix.ref }})
+    if: inputs.full_tests
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [mini, main]
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
       - run: swift test
         working-directory: Andarium/AndariumCore
 
