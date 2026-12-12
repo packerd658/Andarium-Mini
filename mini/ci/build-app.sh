@@ -63,12 +63,6 @@ rm -rf "${OUT:?}/system"
 logged stage-system python3 Andarium/scripts/stage-system-image.py
 disk_report
 
-step "Sources the framework packaging builds"
-for product in ios-storage ios-compression; do
-	dependencies/prepare.sh --product "$product" ||
-		{ sleep 60; dependencies/prepare.sh --product "$product"; }
-done
-
 step "Runtime"
 logged cmake-configure cmake --preset kernarium-ios-device-android \
 	-DPython3_EXECUTABLE="$(command -v python3)"
