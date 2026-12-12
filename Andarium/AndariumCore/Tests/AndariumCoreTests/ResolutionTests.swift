@@ -135,15 +135,12 @@ struct DisplayOptionsTests {
         }
     }
 
-    /// A device held to 4 GiB or less: 240 dpi, the choice nearest 1.5.
-    @Test func aLowMemoryDeviceGetsTheChoiceNearestOnePointFive() {
+    /// A device held to 4 GiB or less: 160 dpi, the choice nearest 1.0.
+    @Test func aLowMemoryDeviceGetsTheChoiceNearestOne() {
         let expected: [(native: Double, scale: GuestDisplayScale)] = [
-            (1.0, .native), (1.2, .native),
-            // 1.5 is native on a 1.5 screen.
-            (1.5, .native),
-            // The nearest choice of 1.75 is 1.5, and never one below it where one is above.
-            (1.75, .factor(1.5)), (2.0, .factor(1.5)), (2.25, .factor(1.5)), (2.3, .factor(1.5)),
-            (2.61, .factor(1.5)), (3.0, .factor(1.5)),
+            // 1.0 is native on a 1.0 screen, and a choice of its own on any above it.
+            (1.0, .native), (1.2, .factor(1)), (1.5, .factor(1)), (1.75, .factor(1)), (2.0, .factor(1)), (2.25, .factor(1)), (2.3, .factor(1)),
+            (2.61, .factor(1)), (3.0, .factor(1)),
         ]
         // An iPad mini 6 holds the application to 2,867 MiB.
         for limit in [1, UInt64(2867) << 20, 3 * gib, 4 * gib] {
@@ -160,13 +157,13 @@ struct DisplayOptionsTests {
         #expect(!DisplayOptions.isLowMemory(4 * gib + 1))
         #expect(DisplayOptions.isLowMemory(1))
         #expect(!DisplayOptions.isLowMemory(0))
-        #expect(defaultScale(native: 3, limit: 4 * gib) == .factor(1.5))
+        #expect(defaultScale(native: 3, limit: 4 * gib) == .factor(1))
         #expect(defaultScale(native: 3, limit: 4 * gib + 1) == .factor(2))
     }
 
     @Test func theDefaultsAreTheDensitiesTheyAreNamedFor() {
         // The guest's density is 160 dpi to each unit of the choice.
-        #expect(GuestDisplayLayout.dotsPerInch(factor: ResolutionChoices.lowMemoryDefault) == 240)
+        #expect(GuestDisplayLayout.dotsPerInch(factor: ResolutionChoices.lowMemoryDefault) == 160)
         #expect(GuestDisplayLayout.dotsPerInch(factor: ResolutionChoices.highMemoryDefault) == 320)
     }
 
@@ -175,7 +172,7 @@ struct DisplayOptionsTests {
         let small = UInt64(2) << 30
         #expect(DisplayOptions().scale(memoryLimitBytes: 8 * gib, choices: choices) == .factor(2))
         #expect(DisplayOptions().scale(memoryLimitBytes: 0, choices: choices) == .factor(2))
-        #expect(DisplayOptions().scale(memoryLimitBytes: small, choices: choices) == .factor(1.5))
+        #expect(DisplayOptions().scale(memoryLimitBytes: small, choices: choices) == .factor(1))
         #expect(DisplayOptions(chosenScale: .points).scale(memoryLimitBytes: 8 * gib, choices: choices) == .factor(1))
         #expect(DisplayOptions(chosenScale: .native).scale(memoryLimitBytes: small, choices: choices) == .native)
         #expect(DisplayOptions(chosenScale: .native).scale(memoryLimitBytes: 8 * gib, choices: choices) == .native)

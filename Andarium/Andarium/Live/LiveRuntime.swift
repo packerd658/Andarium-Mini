@@ -146,6 +146,8 @@ final class LiveRuntime: RuntimeDriver {
     /// (`AudioHardeningOff`): it mutes an app that is not in front, and no guest app is while the application
     /// keeps the guest running behind the screen.
     private(set) var audioHardening: AudioHardeningOff?
+    /// Andarium Mini's one-time setup of a new Android (`MiniTuning`), asked for beside it.
+    private(set) var miniTuning: AudioHardeningOff?
     /// What ends the machine's hearing of the run clock's pauses and resumes.
     private var audioHardeningObservers: [@Sendable () -> Void] = []
     /// How the machine waits between two attempts; a test shortens it.
@@ -1193,6 +1195,17 @@ final class LiveRuntime: RuntimeDriver {
             clock.observePause { [weak machine] in machine?.guestPaused() },
             clock.observeResume { [weak machine] in machine?.guestResumed() },
         ]
+        #if DEBUG
+        // A test that answers for the hardening's shell has no guest to set up.
+        guard audioHardeningShellOverride == nil else { return }
+        #endif
+        let tuning = AudioHardeningOff(
+            work: MiniTuning.work, now: { clock.now }, isPaused: { clock.isPaused }, sleep: audioHardeningSleep)
+        miniTuning = tuning
+        audioHardeningObservers += [
+            clock.observePause { [weak tuning] in tuning?.guestPaused() },
+            clock.observeResume { [weak tuning] in tuning?.guestResumed() },
+        ]
     }
 
     private func endAudioHardening() {
@@ -1200,6 +1213,8 @@ final class LiveRuntime: RuntimeDriver {
         audioHardeningObservers = []
         audioHardening?.runEnded()
         audioHardening = nil
+        miniTuning?.runEnded()
+        miniTuning = nil
     }
 
     /// The guest's shell for the command of the boot that has just completed, made here on the main actor so that
@@ -1433,6 +1448,7 @@ final class LiveRuntime: RuntimeDriver {
     /// for the machine.
     func zygoteStarted() {
         audioHardening?.guestRestarting()
+        miniTuning?.guestRestarting()
     }
 
     /// The application is away while a start is being prepared, before the
@@ -1485,6 +1501,7 @@ final class LiveRuntime: RuntimeDriver {
             androidIsGoingDown = false
             // First, so that the command is on its way before a player makes a track.
             audioHardening?.guestBooted(shell: audioHardeningShell())
+            miniTuning?.guestBooted(shell: audioHardeningShell())
             // Android's completion is the end of what a told boot owed (`AppModel.edgesBootMarker`): a boot that
             // told nothing leaves what an earlier boot owes alone.
             if model.edgesBootToldAtStart { model.edgesBootMarker?.disarm() }
@@ -1546,6 +1563,7 @@ final class LiveRuntime: RuntimeDriver {
         runMark = GuestRunMark.random()
         partialSweep?.guestRestarting()
         audioHardening?.guestRestarting()
+        miniTuning?.guestRestarting()
         spaceAlertOpen = false
         motion.stop()
         haptics.restart()

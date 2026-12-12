@@ -79,6 +79,33 @@ public final class AudioHardeningOff: @unchecked Sendable {
         case stopped
     }
 
+    /// One command that a boot owes, and how its outcome is read and told.
+    public struct Work: Sendable {
+        public var command: String
+        /// How long one attempt may take, in the guest's running time.
+        public var limit: Duration
+        public var answer: @Sendable (GuestShellOutput?) -> AudioHardening.Answer
+        /// What the console says of the guest after a success, and after none.
+        public var done: String
+        public var undone: String
+
+        public init(
+            command: String, limit: Duration, answer: @escaping @Sendable (GuestShellOutput?) -> AudioHardening.Answer,
+            done: String, undone: String
+        ) {
+            self.command = command
+            self.limit = limit
+            self.answer = answer
+            self.done = done
+            self.undone = undone
+        }
+
+        public static let audioHardening = Work(
+            command: AudioHardening.disableCommand, limit: AudioHardeningOff.commandLimit,
+            answer: { AudioHardening.answer($0) },
+            done: "the guest's audio hardening is off", undone: "the guest's audio hardening stays on")
+    }
+
     /// The guest's shell for one boot's command, as the caller made it when the boot completed.
     public typealias Shell = @Sendable (String, Duration) async throws -> GuestShellOutput
 
@@ -93,6 +120,7 @@ public final class AudioHardeningOff: @unchecked Sendable {
     /// time.
     public static let bound = Duration.seconds(600)
 
+    private let work: Work
     private let now: @Sendable () -> Duration
     private let isPaused: @Sendable () -> Bool
     private let sleep: @Sendable (Duration) async throws -> Void
@@ -118,11 +146,13 @@ public final class AudioHardeningOff: @unchecked Sendable {
     /// `now` is the guest's running clock (`GuestRunClock`) and `isPaused` says whether it stands still; `sleep`
     /// waits between two attempts and `report` is the console.
     public init(
+        work: Work = .audioHardening,
         now: @escaping @Sendable () -> Duration,
         isPaused: @escaping @Sendable () -> Bool = { false },
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         report: @escaping @Sendable (String) -> Void = { print($0) }
     ) {
+        self.work = work
         self.now = now
         self.isPaused = isPaused
         self.sleep = sleep
@@ -218,7 +248,7 @@ public final class AudioHardeningOff: @unchecked Sendable {
     /// answered: the lock is held.
     private func cutOffLine() -> String? {
         guard let lastReason else { return nil }
-        return "Andarium: the guest's audio hardening stays on, the boot ended after \(Self.tries(attemptsMade)): \(lastReason)"
+        return "Andarium: \(work.undone), the boot ended after \(Self.tries(attemptsMade)): \(lastReason)"
     }
 
     /// The lock is held.
@@ -236,14 +266,14 @@ public final class AudioHardeningOff: @unchecked Sendable {
             }) else { return }
             let output: GuestShellOutput?
             do {
-                output = try await shell(AudioHardening.disableCommand, Self.commandLimit)
+                output = try await shell(work.command, work.limit)
             } catch {
                 if Task.isCancelled { return }
                 output = nil
             }
             if Task.isCancelled { return }
             let elapsed = now() - began
-            let answer = AudioHardening.answer(output)
+            let answer = work.answer(output)
             // The answer counts for the stretch that asked: one that came after a pause or a restart is not this one's.
             guard let count = lock.withLock({ () -> Int? in
                 guard generation == mine, current == .running else { return nil }
@@ -280,9 +310,9 @@ public final class AudioHardeningOff: @unchecked Sendable {
         guard standing else { return }
         let seconds = Self.seconds(after)
         if let reason {
-            report("Andarium: the guest's audio hardening stays on after \(Self.tries(attempts)) in \(seconds) s: \(reason)")
+            report("Andarium: \(work.undone) after \(Self.tries(attempts)) in \(seconds) s: \(reason)")
         } else {
-            report("Andarium: the guest's audio hardening is off, \(seconds) s after boot completion"
+            report("Andarium: \(work.done), \(seconds) s after boot completion"
                 + (attempts > 1 ? " (attempt \(attempts))" : ""))
         }
     }

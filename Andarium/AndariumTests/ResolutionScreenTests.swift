@@ -126,7 +126,7 @@ struct ResolutionScreenTests {
         _ = try await waitFor("Resolution, 1200 by 1600, Native", in: narrow.view)
     }
 
-    /// Someone who never chose: 320 dpi on a device with more than 4 GiB (and a Mac), 240 dpi on one held to
+    /// Someone who never chose: 320 dpi on a device with more than 4 GiB (and a Mac), 160 dpi on one held to
     /// 4 GiB or less; an end's name only where the choice is an end.
     @Test func theRowOfSomeoneWhoNeverChoseStatesTheDefault() async throws {
         let lease = try await HostWindow.take()
@@ -137,10 +137,10 @@ struct ResolutionScreenTests {
             // An iPhone, native 3.0: 2.0 is not native, and 1.5 is not an end.
             (3.0, phone, UInt64(8) << 30, "Resolution, 804 by 1556"),
             (3.0, phone, UInt64(0), "Resolution, 804 by 1556"),
-            (3.0, phone, low, "Resolution, 603 by 1167"),
+            (3.0, phone, low, "Resolution, 402 by 778, Fastest"),
             // An iPad mini, native 2.0: 320 dpi is native there.
             (2.0, ipad, UInt64(8) << 30, "Resolution, 1200 by 1600, Native"),
-            (2.0, ipad, low, "Resolution, 900 by 1200"),
+            (2.0, ipad, low, "Resolution, 600 by 800, Fastest"),
         ] {
             let controller = hostRow(model(native: native, points: points, limit: limit), in: lease)
             _ = try await waitFor(label, in: controller.view)
@@ -213,7 +213,7 @@ struct ResolutionScreenTests {
         defer { lease.give() }
         let model = model(native: 3, limit: UInt64(2867) << 20)
         let sheet = try await openSheet(model, in: lease)
-        let selected = try await waitFor("603 by 1167, 240 dpi", in: sheet.view)
+        let selected = try await waitFor("402 by 778, 160 dpi, Fastest", in: sheet.view)
         #expect(selected.accessibilityTraits.contains(.selected))
         let high = try #require(node(labelled: "804 by 1556, 320 dpi", in: sheet.view))
         #expect(!high.accessibilityTraits.contains(.selected))

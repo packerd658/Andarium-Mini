@@ -1602,8 +1602,8 @@ channel reads at most once
   session plan's guest, `SessionPlan`), and follows a window as it resizes. A
   choice applies at the next start. Native is stored as the symbol
   and follows the screen, and a stored number that is no choice of this screen
-  goes to the nearest one. A person who never chose gets the choice nearest 1.5
-  (240 dpi) where the system holds the application to 4 GiB of memory or less,
+  goes to the nearest one. A person who never chose gets the choice nearest 1.0
+  (160 dpi) where the system holds the application to 4 GiB of memory or less,
   else the choice nearest 2.0 (320 dpi), which is native only where native is
   that near (`DisplayOptions`). The Retina mode an earlier version stored is no
   choice, so everyone coming from it gets this default; a choice made on Home

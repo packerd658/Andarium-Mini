@@ -132,7 +132,7 @@ public struct LaunchOverrides: Equatable, Sendable {
 /// version stored for it is ignored.
 ///
 /// The resolution (`ResolutionChoices`) follows the device until the person
-/// sets it: the choice nearest 1.5 (240 dpi) where the system holds the
+/// sets it: the choice nearest 1.0 (160 dpi) where the system holds the
 /// application's memory to `lowMemoryAtMostBytes` or less, and the choice
 /// nearest 2.0 (320 dpi) elsewhere, native where that is the nearest. A choice
 /// made on Home is kept as made and the default never replaces it. Native is
@@ -160,7 +160,7 @@ public struct DisplayOptions: Codable, Equatable, Sendable {
         memoryLimitBytes != 0 && memoryLimitBytes <= lowMemoryAtMostBytes
     }
 
-    /// The default for `memoryLimitBytes`: the choice nearest 1.5 on a
+    /// The default for `memoryLimitBytes`: the choice nearest 1.0 on a
     /// low-memory device and the one nearest 2.0 elsewhere. It is `.native`
     /// where that is the choice nearest: a screen whose native scale is 2.0, or
     /// one with no choice that near.

@@ -197,7 +197,7 @@ final class AppModel {
     // draws, from one guest pixel to a point to one to each pixel of the
     // screen. The guest's display always follows the window.
     /// What the person chose for the resolution; nil until they do. Until
-    /// then it follows the device (`DisplayOptions.defaultScale`: 240 dpi on a
+    /// then it follows the device (`DisplayOptions.defaultScale`: 160 dpi on a
     /// low-memory one, else 320), and once they have the default never
     /// replaces it. A Retina mode an earlier version stored is no choice.
     var chosenScale: GuestDisplayScale?

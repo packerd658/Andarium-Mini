@@ -64,9 +64,9 @@ struct ResolutionModelTests {
         #expect(model(native: 3, limit: 8 << 30).resolution == .factor(2))
         #expect(model(native: 3, limit: 0).resolution == .factor(2))
         #expect(model(native: 3, limit: (4 << 30) + 1).resolution == .factor(2))
-        // 240 dpi at 4 GiB and under: an iPad mini 6, 2.0 native, held to 2,867 MiB.
-        #expect(model(native: 2, limit: 2867 << 20).resolution == .factor(1.5))
-        #expect(model(native: 3, limit: 4 << 30).resolution == .factor(1.5))
+        // 160 dpi at 4 GiB and under: an iPad mini 6, 2.0 native, held to 2,867 MiB.
+        #expect(model(native: 2, limit: 2867 << 20).resolution == .factor(1))
+        #expect(model(native: 3, limit: 4 << 30).resolution == .factor(1))
         // Native is the 2.0 of a 2.0 screen.
         #expect(model(native: 2, limit: 0).resolution == .native)
     }
@@ -79,7 +79,7 @@ struct ResolutionModelTests {
         let low = model(native: 3, limit: 2867 << 20)
         low.displayPointsDidChange(phone)
         let narrow = try #require(low.resolutionLayout)
-        #expect((narrow.width, narrow.height, narrow.dotsPerInch) == (603, 1167, 240))
+        #expect((narrow.width, narrow.height, narrow.dotsPerInch) == (402, 778, 160))
     }
 
     @Test func theLaunchStatesTheResolutionWithoutKeepingIt() {

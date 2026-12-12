@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Builds the Andarium Mini IPA on a GitHub-hosted Mac. Started by hand:
+# Actions > Andarium Mini > Run workflow. The steps are in mini/ci.
+name: Andarium Mini
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: andarium-mini-${{ github.ref }}
+
+jobs:
+  tests:
+    name: Model tests
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+        working-directory: Andarium/AndariumCore
+
+  dependencies:
+    name: Dependencies
+    runs-on: xcode-27
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/dependencies/ios-device-arm64
+            .build/dependencies/apple-gpu-vulkan-experiment/ios-device-arm64
+          key: mini-dependencies-${{ hashFiles('dependencies/**', 'mini/ci/build-dependencies.sh') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: bash mini/ci/build-dependencies.sh
+
+  app:
+    name: IPA
+    needs: [tests, dependencies]
+    runs-on: xcode-27
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .build/dependencies/ios-device-arm64
+            .build/dependencies/apple-gpu-vulkan-experiment/ios-device-arm64
+          key: mini-dependencies-${{ hashFiles('dependencies/**', 'mini/ci/build-dependencies.sh') }}
+          fail-on-cache-miss: true
+      - id: build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: bash mini/ci/build-app.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AndariumMini-${{ github.run_number }}
+          path: ${{ steps.build.outputs.ipa }}
+          compression-level: 0
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs-${{ github.run_number }}
+          path: .build/ci/logs
+          if-no-files-found: ignore
+          retention-days: 14

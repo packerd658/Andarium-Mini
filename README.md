@@ -1,3 +1,26 @@
+> # Andarium Mini
+>
+> An unofficial fork of [imxieyi/Kernarium](https://github.com/imxieyi/Kernarium)
+> that sets up its Andarium app for iPhones with 4 GB of memory, such as the
+> iPhone 12 mini. It is not made or supported by the Andarium developer; please
+> report problems of this fork here and not upstream.
+>
+> Changed from upstream (December 2026):
+>
+> - the guest's display starts at 1.0x on a device that gives the app 4 GiB of
+>   memory or less (1.5x upstream); Resolution on Home still changes it;
+> - a new Android is set up once after its first boot: animations and window
+>   blur off, at most 12 apps kept in memory, and the backup and on-device
+>   advertising personalization services disabled
+>   ([`MiniTuning.swift`](Andarium/AndariumCore/Sources/AndariumCore/MiniTuning.swift)).
+>   Android's own settings can undo all of it, and it is not applied again;
+> - its own name and bundle identifier, so it installs beside Andarium;
+> - a cloud build ([`mini/ci`](mini/ci), from AndariumMax): Actions > Andarium
+>   Mini > Run workflow. Sign the IPA with AltStore 2.2 or later, which keeps the
+>   increased memory limit.
+>
+> No performance gain has been measured yet. The rest of this file is upstream's.
+
 Kernarium
 ===
 
